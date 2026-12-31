@@ -86,7 +86,7 @@ double *dev_mat_d = nullptr,
        *dev_v_d   = nullptr;
 
 extern "C"
-void cuda_malloc(size_t elements) {
+void gpu_init(size_t elements) {
     size_t size_mat_f = 16 * sizeof(float),
            size_mat_d = 16 * sizeof(double),
            size_vec_f =  4 * sizeof(float)  * elements,
@@ -105,7 +105,7 @@ void cuda_malloc(size_t elements) {
 }
 
 extern "C"
-void cuda_free() {
+void gpu_cleanup() {
     cudaFree(dev_mat_f);
     cudaFree(dev_a_f);
     cudaFree(dev_b_f);

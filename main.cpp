@@ -230,6 +230,25 @@ int main(void) {
 #endif
     
     // Allocate aligned vector arrays
+#if defined(__x86_64__) || defined(_M_X64)      // 64-bit Intel
+    drvecarrf = (rvec<float, 4> *) _mm_malloc(rounded * sizeof(rvec<float, 4>),
+        alignment);
+    srvecarrf = (rvec<float, 4> *) _mm_malloc(rounded * sizeof(rvec<float, 4>),
+        alignment);
+    drvecarrd = (rvec<double, 4> *) _mm_malloc(elements * sizeof(rvec<double, 4>),
+        alignment);
+    srvecarrd = (rvec<double, 4> *) _mm_malloc(elements * sizeof(rvec<double, 4>),
+        alignment);
+
+    dcvecarrf = (cvec<float, 4> *) _mm_malloc(rounded * sizeof(cvec<float, 4>),
+        alignment);
+    scvecarrf = (cvec<float, 4> *) _mm_malloc(rounded * sizeof(cvec<float, 4>),
+        alignment);
+    dcvecarrd = (cvec<double, 4> *) _mm_malloc(elements * sizeof(cvec<double, 4>),
+        alignment);
+    scvecarrd = (cvec<double, 4> *) _mm_malloc(elements * sizeof(cvec<double, 4>),
+        alignment);
+#else
     drvecarrf = (rvec<float,  4> *)std::aligned_alloc(alignment,
                                                       rounded  * sizeof(rvec<float,  4>));
     srvecarrf = (rvec<float,  4> *)std::aligned_alloc(alignment,
@@ -247,6 +266,7 @@ int main(void) {
                                                       elements * sizeof(cvec<double, 4>));
     scvecarrd = (cvec<double, 4> *)std::aligned_alloc(alignment,
                                                       elements * sizeof(cvec<double, 4>));
+#endif
 
     // Make sure allocations were successful
     if (   drvecarrf == nullptr
@@ -779,6 +799,16 @@ int main(void) {
 #endif
     
     // Free the vector arrays
+#if defined(__x86_64__) || defined(_M_X64)      // 64-bit Intel
+    _mm_free(drvecarrf);
+    _mm_free(srvecarrf);
+    _mm_free(drvecarrd);
+    _mm_free(srvecarrd);
+    _mm_free(dcvecarrf);
+    _mm_free(scvecarrf);
+    _mm_free(dcvecarrd);
+    _mm_free(scvecarrd);
+#else
     std::free(drvecarrf);
     std::free(srvecarrf);
     std::free(drvecarrd);
@@ -787,6 +817,7 @@ int main(void) {
     std::free(scvecarrf);
     std::free(dcvecarrd);
     std::free(scvecarrd);
+#endif
 
 }
 
