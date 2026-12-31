@@ -19,6 +19,12 @@
 //      cl /std:c++17 /arch:AVX2 /O2 /EHsc main.cpp cpuinfo.cpp
 //      ml64 /c /Feavx avx.asm
 //      cl /std:c++17 /arch:AVX2 /O2 /EHsc /DASM main.cpp cpuinfo.cpp avx.obj
+//  CUDA:
+//      nvcc -O3 -DCUDA main.cpp cpuinfo.c cuda.cu
+//  Metal:
+//      xcrun -sdk macosx metal -c mat44.metal -o metal.air
+//      xcrun -sdk macosx metallib metal.air -o default.metallib
+//      clang++ -o metal -std=c++17 -O3 -DMETAL -I../../metal-cpp -framework Metal -framework Foundation main.cpp cpuinfo.o metal.cpp
 //
 //  To enable unrolled template specializations add:
 //      -DUNROLL
@@ -32,6 +38,10 @@
 //      -DASM256
 //  Build float code to use 8 lanes, process 2 vectors at a time:
 //      -DASM256
+//  To enable CUDA specializations add:
+//      -DCUDA
+//  To enable Metal specializations add:
+//      -DMETAL
 //  To dump mismatches during testing:
 //      -DDUMP
 
@@ -44,10 +54,6 @@
 #include "cpuinfo.h"
 #include "matrix3d.h"
 #include "matrix3d44.h"
-
-#if defined(__x86_64__) || defined(_M_X64)      // 64-bit Intel
-#include <immintrin.h>
-#endif
 
 using namespace std;
 using namespace matrix3d;
@@ -179,8 +185,8 @@ int main(void) {
         cout << (char *) buffer << endl;
     }
 
-    
-    
+
+
     // -------------------------------------------------------------------------
     // Matrices and vector arrays
 
@@ -217,27 +223,13 @@ int main(void) {
     // so we can process float vectors in pairs
     int elements = 300;
     int rounded  = (elements + 1) & ~1;
+
+#if defined(CUDA) || defined(METAL)
+    // Initialize the GPU side matrices and vector arrays
+    gpu_init(rounded);
+#endif
     
     // Allocate aligned vector arrays
-#if defined(__x86_64__) || defined(_M_X64)      // 64-bit Intel
-    drvecarrf = (rvec<float,  4> *) _mm_malloc(rounded  * sizeof(rvec<float,  4>),
-                                               alignment);
-    srvecarrf = (rvec<float,  4> *) _mm_malloc(rounded  * sizeof(rvec<float,  4>),
-                                               alignment);
-    drvecarrd = (rvec<double, 4> *) _mm_malloc(elements * sizeof(rvec<double, 4>),
-                                               alignment);
-    srvecarrd = (rvec<double, 4> *) _mm_malloc(elements * sizeof(rvec<double, 4>),
-                                               alignment);
-    
-    dcvecarrf = (cvec<float,  4> *) _mm_malloc(rounded  * sizeof(cvec<float,  4>),
-                                               alignment);
-    scvecarrf = (cvec<float,  4> *) _mm_malloc(rounded  * sizeof(cvec<float,  4>),
-                                               alignment);
-    dcvecarrd = (cvec<double, 4> *) _mm_malloc(elements * sizeof(cvec<double, 4>),
-                                               alignment);
-    scvecarrd = (cvec<double, 4> *) _mm_malloc(elements * sizeof(cvec<double, 4>),
-                                               alignment);
-#else
     drvecarrf = (rvec<float,  4> *)std::aligned_alloc(alignment,
                                                       rounded  * sizeof(rvec<float,  4>));
     srvecarrf = (rvec<float,  4> *)std::aligned_alloc(alignment,
@@ -255,7 +247,6 @@ int main(void) {
                                                       elements * sizeof(cvec<double, 4>));
     scvecarrd = (cvec<double, 4> *)std::aligned_alloc(alignment,
                                                       elements * sizeof(cvec<double, 4>));
-#endif
 
     // Make sure allocations were successful
     if (   drvecarrf == nullptr
@@ -397,8 +388,6 @@ int main(void) {
         evec0d[i] = double(evec0f[i]);
         evec1d[i] = double(evec1f[i]);
     }
-
-    
     
     // -------------------------------------------------------------------------
     // Read the test parameters.
@@ -486,6 +475,14 @@ int main(void) {
     }
     
     file.close();
+
+#if defined(CUDA) || defined(METAL)
+// CUDA is so slow due to all the memory transfers
+// to and from the GPU, reduce the number of iterations
+    iterations /= 100'000;
+
+    cout << "*** Iterations reduced 100,000-fold due to CUDA or Metal ***" << endl;
+#endif
 
     
     
@@ -775,18 +772,13 @@ int main(void) {
     
     
     // -------------------------------------------------------------------------
-    // Free the vector arrays
+
+#if defined(CUDA) || defined(METAL)
+    // Free the GPU side matrices and vector arrays
+    gpu_cleanup();
+#endif
     
-#if defined(__x86_64__) || defined(_M_X64)      // 64-bit Intel
-    _mm_free(drvecarrf);
-    _mm_free(srvecarrf);
-    _mm_free(drvecarrd);
-    _mm_free(srvecarrd);
-    _mm_free(dcvecarrf);
-    _mm_free(scvecarrf);
-    _mm_free(dcvecarrd);
-    _mm_free(scvecarrd);
-#else
+    // Free the vector arrays
     std::free(drvecarrf);
     std::free(srvecarrf);
     std::free(drvecarrd);
@@ -795,6 +787,6 @@ int main(void) {
     std::free(scvecarrf);
     std::free(dcvecarrd);
     std::free(scvecarrd);
-#endif
 
 }
+

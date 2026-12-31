@@ -6,12 +6,15 @@
 #include <cstddef>
 #include <cstring>
 
+#if defined __NVCC__
+#else
 #if defined(__x86_64__) || defined(_M_X64)      // 64-bit Intel
 #include <immintrin.h>
 #elif defined(__aarch64__) || defined(__arm__)  // 64- or 32-bit ARM
 #include <arm_neon.h>
 #else
 #error "No SIMD target"
+#endif
 #endif
 
 namespace matrix3d {
@@ -30,6 +33,11 @@ specialized mat_x_mat_d     (double *dest, double *a, double *b);
 specialized vecarr_x_mat_f  (float  *dest, float  *v, float  *m, size_t n);
 specialized vecarr_x_mat_f2 (float  *dest, float  *v, float  *m, size_t n);
 specialized vecarr_x_mat_d  (double *dest, double *v, double *m, size_t n);
+
+#if defined(CUDA) || defined(METAL)
+void gpu_init(size_t elements);
+void gpu_cleanup();
+#endif
 
 #ifdef __cplusplus
 }
@@ -650,8 +658,8 @@ inline specialized vecarr_x_mat(vec <double, 4>    *dest,
 
 
 
-// User defined compiler macros that allows assembly 4x4 specializations
-#elif defined(ASM) || defined(ASM256)
+// User defined compiler macros that allows assembly or gpu 4x4 specializations
+#elif defined(ASM) || defined(ASM256) || defined(CUDA) || defined(METAL)
 
 
 
@@ -691,7 +699,7 @@ inline specialized vecarr_x_mat(vec <double, 4>    *dest,
 
 
 
-#endif  // INTRIN INTRIN256 ASM ASM256
+#endif  // INTRIN INTRIN256 ASM ASM256 CUDA METAL
 
 
 

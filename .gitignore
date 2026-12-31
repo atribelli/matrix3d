@@ -7,6 +7,9 @@ avx
 neon
 sve
 sme
+default.metallib
+metal
+metal.air
 a.out
 *.exe
 *.o

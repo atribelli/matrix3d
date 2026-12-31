@@ -36,6 +36,7 @@ optsve  = -march=armv8-a+sve
 optsme  = -march=armv9-a+sme
 target  = arm64
 simd    = neon sme
+gpu     = metal
 headers = midr.h
 objs    = midr.o
 
@@ -58,6 +59,7 @@ $(info Intel detected)
 optarch = -march=haswell
 target  = intel
 simd    = avx
+gpu     = cuda
 
 else ifeq ($(platform), aarch64)
 
@@ -76,7 +78,7 @@ endif   # Linux, Darwin
 #-------------------------------------------------------------------------------
 # Common code
 
-all: cpuid loops unroll intrin $(simd)
+all: cpuid loops unroll intrin $(simd) $(gpu)
 
 cpuid: cpuid.o cpuinfo.o $(objs)
 	g++ $(optdb) -o cpuid $(optarch) $(optcpp) cpuid.o cpuinfo.o $(objs)
@@ -108,6 +110,12 @@ sme: timer.h cpuinfo.h matrix3d.h matrix3d44.h main.cpp cpuinfo.o sme.o $(objs)
 avx: timer.h cpuinfo.h matrix3d.h matrix3d44.h main.cpp cpuinfo.o avx.o $(objs)
 	g++ $(optdb) -o avx $(optarch) $(optcpp) -DUNROLL -DASM main.cpp cpuinfo.o avx.o $(objs)
 
+cuda: cpuinfo.h matrix3d.h matrix3d44.h main.cpp cpuinfo.c cuda.cu
+	nvcc -O3 -DCUDA -o cuda main.cpp cpuinfo.c cuda.cu
+
+metal: cpuinfo.h matrix3d.h matrix3d44.h main.cpp cpuinfo.o metal.cpp default.metallib
+	clang++ -o metal -std=c++17 -O3 -DMETAL -I../../metal-cpp -framework Metal -framework Foundation main.cpp cpuinfo.o metal.cpp
+
 
 
 #-------------------------------------------------------------------------------
@@ -133,6 +141,13 @@ sve.o: sve.s
 sme.o: sme.s
 	as $(optdb) -o sme.o $(optsme) $(optas) sme.s
 
+#-------------------------------------------------------------------------------
+# Metal code
+
+default.metallib: mat44.metal
+	xcrun -sdk macosx metal -c mat44.metal -o metal.air
+	xcrun -sdk macosx metallib metal.air -o default.metallib
+
 
 
 #-------------------------------------------------------------------------------
@@ -144,4 +159,4 @@ sme.o: sme.s
 # Quietly clean up
 
 clean:
-	rm -f cpuid loops unroll intrin avx neon sve sme a.out *.o
+	rm -f cpuid loops unroll intrin avx neon sve sme cuda metal a.out default.metallib metal.air *.o

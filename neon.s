@@ -7,7 +7,7 @@
 //     vecarr_x_mat_d
 
 specialized     =           8                       // Must match C enumeration
-zero            =           11
+zero            =           13
 
                 .text
                 .balign     4

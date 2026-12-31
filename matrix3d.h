@@ -31,6 +31,8 @@ enum specialized {
     neon,       // Specialized implmentation with ARM NEON assembly language
     sve,        // Specialized implmentation with ARM SVE2 assembly language
     sme,        // Specialized implmentation with ARM SME assembly language
+    cuda,       // Specialized implmentation with CUDA code
+    metal,      // Specialized implmentation with Metal code
     zero,       // Desired code not implemented, zero'd data instead
     other       // Something is wrong if this is reported
 };
@@ -48,6 +50,8 @@ inline const char *get_string(specialized spec) {
         case  neon      : return "neon     ";
         case  sve       : return "sve      ";
         case  sme       : return "sme      ";
+        case  cuda      : return "cuda     ";
+        case  metal     : return "metal    ";
         case  zero      : return "zero     ";
         default         : return "other    ";
     }

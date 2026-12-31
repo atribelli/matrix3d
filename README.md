@@ -22,7 +22,10 @@ avx.s - Intel assembly implementations for macOS and Linux.
 neon.s - ARM assembly implementation for macOS and Linux.  
 sme.s  
 main.cpp - Testing and timing code.  
-params.txt - Inputs for testing code.
+params.txt - Inputs for testing code.  
+cuda.cu - NVidia CUDA implementation.  
+mat44.metal - Apple Metal implementation.  
+metal.cpp
 
 Inside the *mac* and *win* subfolders you will find Xcode and Visual Studio projects for development and debugging.
 
@@ -66,9 +69,15 @@ $ make
 Linux detected
 Intel detected
 ...
-$ ./matrix3d-loops
-GenuineIntel 11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz Family 6 Model 140 4-Core 
-SSE3 SSE4.2 AVX AVX2 GEN4 AVX512-F-CD AVX512-VL-DQ-BW AVX512-IFMA-VBMI 
+$ ./cpuid
+Vendor:   GenuineIntel
+Brand:    Intel(R) Core(TM) i7-14700K
+Part:     Family 6 Model 183
+Cores:    20-Core
+Features: SSE3 SSE4.2 AVX AVX2 GEN4
+$ ./loops
+GenuineIntel Intel(R) Core(TM) i7-14700K Family 6 Model 183 20-Core 
+SSE3 SSE4.2 AVX AVX2 GEN4 
 mata  4x4 * matb  4x4 float  test passed
 mata  4x4 * matb  4x4 double test passed
 matb  4x4 * mata  4x4 float  test passed
@@ -85,32 +94,32 @@ matb  3x2 * mata  2x3 int    test passed
 matb  3x3 * mata  3x3 int    test passed
 iterations          1,000,000,000
 vec array elements  300
-                float               double
-mata x matb      288 ms loops         295 ms loops   
-matb x mata      263 ms loops         324 ms loops   
-vec[] x mat      988 ms loops       1,962 ms loops   
-mat x vec[]      987 ms loops       1,967 ms loops   
-$ ./matrix3d-unroll
+                 float                 double
+mata x matb      101 ms loops44         91 ms loops44  
+matb x mata       91 ms loops44         90 ms loops44  
+vec[] x mat      718 ms loops44      1,269 ms loops44  
+mat x vec[]      731 ms loops44      1,271 ms loops44  
+$ ./unroll
 ...
-                float               double
-mata x matb      340 ms unroll        287 ms unroll  
-matb x mata      274 ms unroll        283 ms unroll  
-vec[] x mat      484 ms unroll        755 ms unroll  
-mat x vec[]      487 ms unroll        763 ms unroll  
-$ ./matrix3d-intrin 
+                 float                 double
+mata x matb       93 ms unroll          92 ms unroll   
+matb x mata       91 ms unroll          91 ms unroll   
+vec[] x mat      366 ms unroll         720 ms unroll   
+mat x vec[]      364 ms unroll         721 ms unroll   
+$ ./intrin
 ...
-                float               double
-mata x matb      993 ms intel       1,015 ms intel   
-matb x mata      987 ms intel         998 ms intel   
-vec[] x mat      486 ms intel256      737 ms intel   
-mat x vec[]      485 ms intel256      736 ms intel   
-$ ./matrix3d-avx
+                 float                 double
+mata x matb      103 ms intrin          91 ms intrin   
+matb x mata       91 ms intrin          91 ms intrin   
+vec[] x mat      376 ms intrin         378 ms intrin   
+mat x vec[]      374 ms intrin         374 ms intrin   
+$ ./avx
 ...
-                float               double
-mata x matb    3,569 ms avx         3,677 ms avx     
-matb x mata   16,323 ms avx         3,680 ms avx     
-vec[] x mat      559 ms avx256        740 ms avx     
-mat x vec[]      560 ms avx256        738 ms avx     
+                 float                 double
+mata x matb    1,683 ms avx          1,670 ms avx      
+matb x mata    1,734 ms avx          1,730 ms avx      
+vec[] x mat      422 ms avx            426 ms avx      
+mat x vec[]      422 ms avx            427 ms avx      
 
 % make  
 macOS detected
