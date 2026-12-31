@@ -230,7 +230,7 @@ int main(void) {
 #endif
     
     // Allocate aligned vector arrays
-#if defined(__x86_64__) || defined(_M_X64)      // 64-bit Intel
+#if defined(_M_X64)                             // 64-bit Intel Windows
     drvecarrf = (rvec<float, 4> *) _mm_malloc(rounded * sizeof(rvec<float, 4>),
         alignment);
     srvecarrf = (rvec<float, 4> *) _mm_malloc(rounded * sizeof(rvec<float, 4>),
@@ -799,7 +799,7 @@ int main(void) {
 #endif
     
     // Free the vector arrays
-#if defined(__x86_64__) || defined(_M_X64)      // 64-bit Intel
+#if defined(_M_X64)                             // 64-bit Intel Windows
     _mm_free(drvecarrf);
     _mm_free(srvecarrf);
     _mm_free(drvecarrd);
