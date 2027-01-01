@@ -515,32 +515,32 @@ int main(void) {
 
     // Row major order.
     // Matrix values encode row and column number digits for debugging.
-    srmataf.set(tmatf);
-    srmatbf.set(tmatf);
-    srmatad.set(tmatd);
-    srmatbd.set(tmatd);
+    srmataf.set(&tmatf);
+    srmatbf.set(&tmatf);
+    srmatad.set(&tmatd);
+    srmatbd.set(&tmatd);
     
     // Add matrix identification digit
-    add_scalar(srmataf, float(scalar1));
-    add_scalar(srmatbf, float(scalar2));
-    add_scalar(srmatad, double(scalar1));
-    add_scalar(srmatbd, double(scalar2));
+    add_scalar(&srmataf, float(scalar1));
+    add_scalar(&srmatbf, float(scalar2));
+    add_scalar(&srmatad, double(scalar1));
+    add_scalar(&srmatbd, double(scalar2));
     
     // Column major order, same memory layout
-    copy(scmataf, srmataf);
-    copy(scmatbf, srmatbf);
-    copy(scmatad, srmatad);
-    copy(scmatbd, srmatbd);
+    copy(&scmataf, &srmataf);
+    copy(&scmatbf, &srmatbf);
+    copy(&scmatad, &srmatad);
+    copy(&scmatbd, &srmatbd);
 
     // Vector values encode index digit for debugging
-    svec0f.set(tvecf);
-    svec0d.set(tvecd);
-    svec1f.set(tvecf);
-    svec1d.set(tvecd);
+    svec0f.set(&tvecf);
+    svec0d.set(&tvecd);
+    svec1f.set(&tvecf);
+    svec1d.set(&tvecd);
     
     // Offset the odd vector indices
-    add_scalar(svec1f, float(scalar4));
-    add_scalar(svec1d, double(scalar4));
+    add_scalar(&svec1f, float(scalar4));
+    add_scalar(&svec1d, double(scalar4));
 
     for (int i = 0; i < elements; ++i) {
         // SIMD may operate on two vectors at a time
@@ -568,15 +568,15 @@ int main(void) {
     // -------------------------------------------------------------------------
     // Test the multiplcations
     
-    rmata_x_rmatb(drmatf, srmataf, srmatbf);
-    rmata_x_rmatb(drmatd, srmatad, srmatbd);
-    cmatb_x_cmata(dcmatf, scmatbf, scmataf);
-    cmatb_x_cmata(dcmatd, scmatbd, scmatad);
+    rmata_x_rmatb(&drmatf, &srmataf, &srmatbf);
+    rmata_x_rmatb(&drmatd, &srmatad, &srmatbd);
+    cmatb_x_cmata(&dcmatf, &scmatbf, &scmataf);
+    cmatb_x_cmata(&dcmatd, &scmatbd, &scmatad);
     
-    rvecarr_x_rmat(drvecarrf, srvecarrf, srmataf,   elements);
-    rvecarr_x_rmat(drvecarrd, srvecarrd, srmatad,   elements);
-    cmat_x_cvecarr(dcvecarrf, scmataf,   scvecarrf, elements);
-    cmat_x_cvecarr(dcvecarrd, scmatad,   scvecarrd, elements);
+    rvecarr_x_rmat(drvecarrf, srvecarrf, &srmataf,   elements);
+    rvecarr_x_rmat(drvecarrd, srvecarrd, &srmatad,   elements);
+    cmat_x_cvecarr(dcvecarrf, &scmataf,  scvecarrf, elements);
+    cmat_x_cvecarr(dcvecarrd, &scmatad,  scvecarrd, elements);
 
     // Compare actual and expected results
     compare_mat<float,  4, 4> (drmatf,    ematf,
@@ -671,14 +671,14 @@ int main(void) {
     // Note the linear arrays match
     
     // Initialize source matrices
-    srmat32.set  (tmat32);
-    srmat23.set  (tmat23);
-    srmat33a.set (tmat33a);
-    srmat33b.set (tmat33b);
-    scmat32.set  (tmat32);
-    scmat23.set  (tmat23);
-    scmat33a.set (tmat33a);
-    scmat33b.set (tmat33b);
+    srmat32.set  (&tmat32);
+    srmat23.set  (&tmat23);
+    srmat33a.set (&tmat33a);
+    srmat33b.set (&tmat33b);
+    scmat32.set  (&tmat32);
+    scmat23.set  (&tmat23);
+    scmat33a.set (&tmat33a);
+    scmat33b.set (&tmat33b);
 
     // Zero destination matrices
     memset(&drmat33,  0, sizeof(drmat33));
@@ -689,12 +689,12 @@ int main(void) {
     memset(&dcmat33c, 0, sizeof(dcmat33c));
 
     // Perform the row and column major order multiplications
-    rmata_x_rmatb(drmat33,  srmat32,  srmat23);
-    rmata_x_rmatb(drmat22,  srmat23,  srmat32);
-    rmata_x_rmatb(drmat33c, srmat33a, srmat33b);
-    cmatb_x_cmata(dcmat33,  scmat23,  scmat32);
-    cmatb_x_cmata(dcmat22,  scmat32,  scmat23);
-    cmatb_x_cmata(dcmat33c, scmat33b, scmat33a);
+    rmata_x_rmatb(&drmat33,  &srmat32,  &srmat23);
+    rmata_x_rmatb(&drmat22,  &srmat23,  &srmat32);
+    rmata_x_rmatb(&drmat33c, &srmat33a, &srmat33b);
+    cmatb_x_cmata(&dcmat33,  &scmat23,  &scmat32);
+    cmatb_x_cmata(&dcmat22,  &scmat32,  &scmat23);
+    cmatb_x_cmata(&dcmat33c, &scmat33b, &scmat33a);
 
     // Compare actual and expected results
     compare_mat<int, 3, 3>(drmat33,  emat33,  "mata  3x2 * matb  2x3 int    test ");
@@ -712,14 +712,14 @@ int main(void) {
     volatile auto specf = other;
     timer<int, std::milli> timer;
     for (int i = 0; i < iterations; ++i) {
-        specf = rmata_x_rmatb(drmatf, srmataf, srmatbf);
+        specf = rmata_x_rmatb(&drmatf, &srmataf, &srmatbf);
     }
     auto millif = timer.elapsed();
 
     volatile auto specd = other;
     timer.start();
     for (int i = 0; i < iterations; ++i) {
-        specd = rmata_x_rmatb(drmatd, srmatad, srmatbd);
+        specd = rmata_x_rmatb(&drmatd, &srmatad, &srmatbd);
     }
     auto millid = timer.elapsed();
 
@@ -735,14 +735,14 @@ int main(void) {
     specf = other;
     timer.start();
     for (int i = 0; i < iterations; ++i) {
-        specf = cmatb_x_cmata(dcmatf, scmatbf, scmataf);
+        specf = cmatb_x_cmata(&dcmatf, &scmatbf, &scmataf);
     }
     millif = timer.elapsed();
 
     specd = other;
     timer.start();
     for (int i = 0; i < iterations; ++i) {
-        specd = cmatb_x_cmata(dcmatd, scmatbd, scmatad);
+        specd = cmatb_x_cmata(&dcmatd, &scmatbd, &scmatad);
     }
     millid = timer.elapsed();
 
@@ -754,14 +754,14 @@ int main(void) {
     specf = other;
     timer.start();
     for (int i = 0; i < iterations / elements; ++i) {
-        specf = rvecarr_x_rmat(drvecarrf, srvecarrf, srmataf, elements);
+        specf = rvecarr_x_rmat(drvecarrf, srvecarrf, &srmataf, elements);
     }
     millif = timer.elapsed();
 
     specd = other;
     timer.start();
     for (int i = 0; i < iterations / elements; ++i) {
-        specd = rvecarr_x_rmat(drvecarrd, srvecarrd, srmatad, elements);
+        specd = rvecarr_x_rmat(drvecarrd, srvecarrd, &srmatad, elements);
     }
     millid = timer.elapsed();
 
@@ -773,14 +773,14 @@ int main(void) {
     specf = other;
     timer.start();
     for (int i = 0; i < iterations / elements; ++i) {
-        specf = cmat_x_cvecarr(dcvecarrf, scmataf, scvecarrf, elements);
+        specf = cmat_x_cvecarr(dcvecarrf, &scmataf, scvecarrf, elements);
     }
     millif = timer.elapsed();
 
     specd = other;
     timer.start();
     for (int i = 0; i < iterations / elements; ++i) {
-        specd = cmat_x_cvecarr(dcvecarrd, scmatad, scvecarrd, elements);
+        specd = cmat_x_cvecarr(dcvecarrd, &scmatad, scvecarrd, elements);
     }
     millid = timer.elapsed();
 

@@ -68,8 +68,8 @@ template <typename T, size_t N> struct vec {
 
     // Note that template will only match arrays of size N,
     // the compiler is verifying the array size for us
-    void get(      T(&dest) [N]) { std::memcpy(dest, v,   sizeof(v)); }
-    void set(const T(&src)  [N]) { std::memcpy(v,    src, sizeof(v)); }
+    void get(      T(*dest) [N]) { std::memcpy(dest, v,   sizeof(v)); }
+    void set(const T(*src)  [N]) { std::memcpy(v,    src, sizeof(v)); }
 
     // Verify that the index is in range
     bool validate(size_t i) { return i < N; }
@@ -90,12 +90,12 @@ template <typename T, size_t MAJ, size_t MIN> struct mat {
     
     // Note that template will only match arrays of size MAJ * MIN,
     // the compiler is verifying the array size for us
-    void get(      T(&dest) [MAJ * MIN]) { std::memcpy(dest, m,   sizeof(m)); }
-    void set(const T(&src)  [MAJ * MIN]) { std::memcpy(m,    src, sizeof(m)); }
+    void get(      T(*dest) [MAJ * MIN]) { std::memcpy(dest, m,   sizeof(m)); }
+    void set(const T(*src)  [MAJ * MIN]) { std::memcpy(m,    src, sizeof(m)); }
 
-    // Verify that row and column are in range
+    // Verify that row and column are in range, and linear access
     bool validate(size_t i, size_t j) { return i < MAJ && j < MIN; }
-    bool validate(size_t i)           { return i < MAJ;            }
+    bool validate(size_t i)           { return i < MAJ * MIN;      }
 };
 
 // Aliases for row and column major versions of a matrix,
@@ -110,40 +110,40 @@ template <typename T, size_t MAJ, size_t MIN> struct cmat : mat<T, MAJ, MIN>{};
 
 // Use a lambda function to iterate over vector and matrix
 template <typename T, size_t N, typename F>
-inline void set_vector(vec<T, N> &dest, F func) {
+inline void set_vector(vec<T, N> *dest, F func) {
     for (int i = 0; i < N; ++i)
-        dest.v[i] = func(i);
+        dest->v[i] = func(i);
 }
 
 template <typename T, size_t MAJ, size_t MIN, typename F>
-inline void set_matrix(mat<T, MAJ, MIN> &dest, F func) {
+inline void set_matrix(mat<T, MAJ, MIN> *dest, F func) {
     for (int i = 0; i < MAJ; ++i)
         for (int j = 0; j < MIN; ++j)
-            dest.m[i][j] = func(i, j);
+            dest->m[i][j] = func(i, j);
 }
 
 template <typename T, size_t MAJ, size_t MIN>
-inline void diagonal(mat<T, MAJ, MIN> &dest, T val) {
+inline void diagonal(mat<T, MAJ, MIN> *dest, T val) {
     set_matrix(dest, [val] (int i, int j)
                      -> T { return (i == j) ? val : T(0); });
 }
 
 template <typename T, size_t N>
-inline void copy(mat<T, N, N> &dest, mat<T, N, N> &src) {
+inline void copy(mat<T, N, N> *dest, mat<T, N, N> *src) {
     set_matrix(dest, [&src] (int i, int j)
-                     -> T { return src.m[i][j]; });
+                     -> T { return src->m[i][j]; });
 }
 
 template <typename T, size_t N>
-inline void add_scalar(vec<T, N> &dest, T val) {
+inline void add_scalar(vec<T, N> *dest, T val) {
     set_vector(dest, [&dest, val] (int i)
-                     -> T { return dest.v[i] + val; });
+                     -> T { return dest->v[i] + val; });
 }
 
 template <typename T, size_t MAJ, size_t MIN>
-inline void add_scalar(mat<T, MAJ, MIN> &dest, T val) {
+inline void add_scalar(mat<T, MAJ, MIN> *dest, T val) {
     set_matrix(dest, [&dest, val] (int i, int j)
-                     -> T { return dest.m[i][j] + val; });
+                     -> T { return dest->m[i][j] + val; });
 }
 
 
@@ -184,18 +184,18 @@ inline void add_scalar(mat<T, MAJ, MIN> &dest, T val) {
 // Note the linear arrays are the same
 
 template <typename T, size_t MAJ, size_t MIN, size_t K>
-inline specialized mat_x_mat(mat<T, MAJ, MIN> &dest,
-                             mat<T, MAJ, K>   &a,
-                             mat<T, K,   MIN> &b) {
+inline specialized mat_x_mat(mat<T, MAJ, MIN> *dest,
+                             mat<T, MAJ, K>   *a,
+                             mat<T, K,   MIN> *b) {
     for (int i = 0; i < MAJ; ++i) {
         for (int j = 0; j < MIN; ++j) {
             auto sum = T(0);
 
             for (int k = 0; k < K; ++k) {
-                sum += a.m[i][k] * b.m[k][j];
+                sum += a->m[i][k] * b->m[k][j];
             }
             
-            dest.m[i][j] = sum;
+            dest->m[i][j] = sum;
         }
     }
     
@@ -203,16 +203,16 @@ inline specialized mat_x_mat(mat<T, MAJ, MIN> &dest,
 }
 
 template <typename T, size_t MAJ, size_t MIN, size_t K>
-inline specialized rmata_x_rmatb(rmat<T, MAJ, MIN> &dest,
-                                 rmat<T, MAJ, K>   &a,
-                                 rmat<T, K,   MIN> &b) {
+inline specialized rmata_x_rmatb(rmat<T, MAJ, MIN> *dest,
+                                 rmat<T, MAJ, K>   *a,
+                                 rmat<T, K,   MIN> *b) {
     return mat_x_mat(dest, a, b);
 }
 
 template <typename T, size_t MAJ, size_t MIN, size_t K>
-inline specialized cmatb_x_cmata(cmat<T, MIN, MAJ> &tdest,
-                                 cmat<T, K,   MIN> &tb,
-                                 cmat<T, MAJ, K>   &ta) {
+inline specialized cmatb_x_cmata(cmat<T, MIN, MAJ> *tdest,
+                                 cmat<T, K,   MIN> *tb,
+                                 cmat<T, MAJ, K>   *ta) {
     // Transpositions not needed since memory layout the same
     return mat_x_mat(tdest, ta, tb);
 }
@@ -289,14 +289,14 @@ inline specialized cmat_x_cvec(cvec <T, MAJ>      &tdest,
 template <typename T, size_t MAJ, size_t MIN>
 inline specialized vecarr_x_mat(vec <T, MAJ>      *dest,
                                 vec <T, MAJ>      *v,
-                                mat <T, MAJ, MIN> &m,
+                                mat <T, MAJ, MIN> *m,
                                 size_t            n) {
     for (int e = 0; e < n; ++e) {
         for (int j = 0; j < MIN; ++j) {
             auto sum = T(0);
             
             for (int i = 0; i < MAJ; ++i) {
-                sum += v[e].v[i] * m.m[i][j];
+                sum += v[e].v[i] * m->m[i][j];
             }
             dest[e].v[j] = sum;
         }
@@ -308,14 +308,14 @@ inline specialized vecarr_x_mat(vec <T, MAJ>      *dest,
 template <typename T, size_t MAJ, size_t MIN>
 inline specialized rvecarr_x_rmat(rvec <T, MAJ>      *dest,
                                   rvec <T, MAJ>      *v,
-                                  rmat <T, MAJ, MIN> &m,
+                                  rmat <T, MAJ, MIN> *m,
                                   size_t             n) {
     return vecarr_x_mat(dest, v, m, n);
 }
 
 template <typename T, size_t MAJ, size_t MIN>
 inline specialized cmat_x_cvecarr(cvec <T, MIN>      *dest,
-                                  cmat <T, MAJ, MIN> &m,
+                                  cmat <T, MAJ, MIN> *m,
                                   cvec <T, MIN>      *v,
                                   size_t             n) {
     return vecarr_x_mat(dest, v, m, n);

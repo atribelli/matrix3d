@@ -52,13 +52,13 @@ void gpu_cleanup();
 // Matrix multiplication
 
 template <typename T>
-inline specialized mat_x_mat(mat<T, 4, 4> &dest,
-                             mat<T, 4, 4> &a,
-                             mat<T, 4, 4> &b) {
+inline specialized mat_x_mat(mat<T, 4, 4> *dest,
+                             mat<T, 4, 4> *a,
+                             mat<T, 4, 4> *b) {
     
-    T *pd = dest.m[0];
-    T *pa = a.m[0];
-    T *pb = b.m[0];
+    T *pd = dest->m[0];
+    T *pa = a->m[0];
+    T *pb = b->m[0];
 
     T a0  = pa[ 0],             // Some compilers needed a "hint"
       a1  = pa[ 1],             // that it was not necessary to
@@ -124,25 +124,25 @@ inline specialized mat_x_mat(mat<T, 4, 4> &dest,
 // Matrix and vector multiplication
 
 template <typename T>
-inline specialized vec_x_mat(vec <T, 4>    &dest,
-                             vec <T, 4>    &v,
-                             mat <T, 4, 4> &m) {
-    dest.v[0] =   v.v[0] * m.m[0][0]
-                + v.v[1] * m.m[1][0]
-                + v.v[2] * m.m[2][0]
-                + v.v[3] * m.m[3][0];
-    dest.v[1] =   v.v[0] * m.m[0][1]
-                + v.v[1] * m.m[1][1]
-                + v.v[2] * m.m[2][1]
-                + v.v[3] * m.m[3][1];
-    dest.v[2] =   v.v[0] * m.m[0][2]
-                + v.v[1] * m.m[1][2]
-                + v.v[2] * m.m[2][2]
-                + v.v[3] * m.m[3][2];
-    dest.v[3] =   v.v[0] * m.m[0][3]
-                + v.v[1] * m.m[1][3]
-                + v.v[2] * m.m[2][3]
-                + v.v[3] * m.m[3][3];
+inline specialized vec_x_mat(vec <T, 4>    *dest,
+                             vec <T, 4>    *v,
+                             mat <T, 4, 4> *m) {
+    dest->v[0] =   v->v[0] * m->m[0][0]
+                 + v->v[1] * m->m[1][0]
+                 + v->v[2] * m->m[2][0]
+                 + v->v[3] * m->m[3][0];
+    dest->v[1] =   v->v[0] * m->m[0][1]
+                 + v->v[1] * m->m[1][1]
+                 + v->v[2] * m->m[2][1]
+                 + v->v[3] * m->m[3][1];
+    dest->v[2] =   v->v[0] * m->m[0][2]
+                 + v->v[1] * m->m[1][2]
+                 + v->v[2] * m->m[2][2]
+                 + v->v[3] * m->m[3][2];
+    dest->v[3] =   v->v[0] * m->m[0][3]
+                 + v->v[1] * m->m[1][3]
+                 + v->v[2] * m->m[2][3]
+                 + v->v[3] * m->m[3][3];
 
     return unroll;
 }
@@ -155,12 +155,12 @@ inline specialized vec_x_mat(vec <T, 4>    &dest,
 template <typename T>
 inline specialized vecarr_x_mat(vec <T, 4>    *dest,
                                 vec <T, 4>    *v,
-                                mat <T, 4, 4> &m,
+                                mat <T, 4, 4> *m,
                                 size_t        n) {
 
     T *pd = dest->v;
     T *pv = v->v;
-    T *pm = m.m[0];
+    T *pm = m->m[0];
 
     T m00 = pm[ 0],
       m01 = pm[ 1],
@@ -200,15 +200,15 @@ inline specialized vecarr_x_mat(vec <T, 4>    *dest,
 #else
 
 template <typename T>
-inline specialized mat_x_mat(mat<T, 4, 4> &dest,
-                             mat<T, 4, 4> &a,
-                             mat<T, 4, 4> &b) {
+inline specialized mat_x_mat(mat<T, 4, 4> *dest,
+                             mat<T, 4, 4> *a,
+                             mat<T, 4, 4> *b) {
     for (int i = 0; i < 4; ++i) {
         for (int j = 0; j < 4; ++j) {
-            dest.m[i][j] =   a.m[i][0] * b.m[0][j]
-                           + a.m[i][1] * b.m[1][j]
-                           + a.m[i][2] * b.m[2][j]
-                           + a.m[i][3] * b.m[3][j];
+            dest->m[i][j] =   a->m[i][0] * b->m[0][j]
+                            + a->m[i][1] * b->m[1][j]
+                            + a->m[i][2] * b->m[2][j]
+                            + a->m[i][3] * b->m[3][j];
         }
     }
     
@@ -216,14 +216,14 @@ inline specialized mat_x_mat(mat<T, 4, 4> &dest,
 }
 
 template <typename T>
-inline specialized vec_x_mat(vec <T, 4>    &dest,
-                             vec <T, 4>    &v,
-                             mat <T, 4, 4> &m) {
+inline specialized vec_x_mat(vec <T, 4>    *dest,
+                             vec <T, 4>    *v,
+                             mat <T, 4, 4> *m) {
     for (int i = 0; i < 4; ++i) {
-        dest.v[i] =   v.v[0] * m.m[0][i]
-                    + v.v[1] * m.m[1][i]
-                    + v.v[2] * m.m[2][i]
-                    + v.v[3] * m.m[3][i];
+        dest->v[i] =   v->v[0] * m->m[0][i]
+                     + v->v[1] * m->m[1][i]
+                     + v->v[2] * m->m[2][i]
+                     + v->v[3] * m->m[3][i];
     }
     
     return loops44;
@@ -232,7 +232,7 @@ inline specialized vec_x_mat(vec <T, 4>    &dest,
 template <typename T>
 inline specialized vecarr_x_mat(vec <T, 4>    *dest,
                                 vec <T, 4>    *v,
-                                mat <T, 4, 4> &m,
+                                mat <T, 4, 4> *m,
                                 size_t        n) {
     T   *pd = dest->v;
     T   *pv = v->v;
@@ -240,10 +240,10 @@ inline specialized vecarr_x_mat(vec <T, 4>    *dest,
     
     for (int e = 0; e < n4; e += 4) {
         for (int i = 0; i < 4; ++i) {
-            pd[e + i] =   pv[e + 0] * m.m[0][i]
-                        + pv[e + 1] * m.m[1][i]
-                        + pv[e + 2] * m.m[2][i]
-                        + pv[e + 3] * m.m[3][i];
+            pd[e + i] =   pv[e + 0] * m->m[0][i]
+                        + pv[e + 1] * m->m[1][i]
+                        + pv[e + 2] * m->m[2][i]
+                        + pv[e + 3] * m->m[3][i];
         }
     }
     
@@ -265,13 +265,13 @@ inline specialized vecarr_x_mat(vec <T, 4>    *dest,
 // Matrix multiplication
 
 template <>
-inline specialized mat_x_mat(mat<float, 4, 4> &dest,
-                             mat<float, 4, 4> &a,
-                             mat<float, 4, 4> &b) {
+inline specialized mat_x_mat(mat<float, 4, 4> *dest,
+                             mat<float, 4, 4> *a,
+                             mat<float, 4, 4> *b) {
     __m128 row0, row1, row2, row3, vec0, vec1, vec2, vec3, vecd;
-    float *pd = dest.m[0];
-    float *pa = a.m[0];
-    float *pb = b.m[0];
+    float *pd = dest->m[0];
+    float *pa = a->m[0];
+    float *pb = b->m[0];
 
     row0 = _mm_load_ps    (pb +  0);                        // Load all the matrix rows
     row1 = _mm_load_ps    (pb +  4);
@@ -326,13 +326,13 @@ inline specialized mat_x_mat(mat<float, 4, 4> &dest,
 }
 
 template <>
-inline specialized mat_x_mat(mat<double, 4, 4> &dest,
-                             mat<double, 4, 4> &a,
-                             mat<double, 4, 4> &b) {
+inline specialized mat_x_mat(mat<double, 4, 4> *dest,
+                             mat<double, 4, 4> *a,
+                             mat<double, 4, 4> *b) {
     __m256d row0, row1, row2, row3, vec0, vec1, vec2, vec3, vecd;
-    double *pd = dest.m[0];
-    double *pa = a.m[0];
-    double *pb = b.m[0];
+    double *pd = dest->m[0];
+    double *pa = a->m[0];
+    double *pb = b->m[0];
 
     row0 = _mm256_load_pd    (pb +  0);                     // Load all the matrix rows
     row1 = _mm256_load_pd    (pb +  4);
@@ -394,7 +394,7 @@ inline specialized mat_x_mat(mat<double, 4, 4> &dest,
 template <>
 inline specialized vecarr_x_mat(vec <float, 4>    *dest,
                                 vec <float, 4>    *v,
-                                mat <float, 4, 4> &m,
+                                mat <float, 4, 4> *m,
                                 size_t            n) {
 // User defined compiler macro that allows two vector, 8 lane, implementations
 #ifdef INTRIN256
@@ -402,7 +402,7 @@ inline specialized vecarr_x_mat(vec <float, 4>    *dest,
     __m256 row0, row1, row2, row3, vec0, vec1, vec2, vec3, vecd;
     float *pd = dest->v;
     float *pv = v->v;
-    float *pm = m.m[0];
+    float *pm = m->m[0];
 
     row0 = _mm256_loadu2_m128(pm +  0, pm +  0);        // Load the matrix twice,
     row1 = _mm256_loadu2_m128(pm +  4, pm +  4);        //   into upper and lower
@@ -444,7 +444,7 @@ inline specialized vecarr_x_mat(vec <float, 4>    *dest,
     __m128 row0, row1, row2, row3, vec0, vec1, vec2, vec3, vecd;
     float *pd = dest->v;
     float *pv = v->v;
-    float *pm = m.m[0];
+    float *pm = m->m[0];
 
     row0 = _mm_load_ps(pm +  0);                        // Load all the matrix rows
     row1 = _mm_load_ps(pm +  4);
@@ -472,12 +472,12 @@ inline specialized vecarr_x_mat(vec <float, 4>    *dest,
 template <>
 inline specialized vecarr_x_mat(vec <double, 4>    *dest,
                                 vec <double, 4>    *v,
-                                mat <double, 4, 4> &m,
+                                mat <double, 4, 4> *m,
                                 size_t             n) {
     __m256d row0, row1, row2, row3, vec0, vec1, vec2, vec3, vecd;
     double *pd = dest->v;
     double *pv = v->v;
-    double *pm = m.m[0];
+    double *pm = m->m[0];
 
     row0 = _mm256_load_pd(pm +  0);                     // Load all the matrix rows
     row1 = _mm256_load_pd(pm +  4);
@@ -507,13 +507,13 @@ inline specialized vecarr_x_mat(vec <double, 4>    *dest,
 
 
 template <>
-inline specialized mat_x_mat(mat<float, 4, 4> &dest,
-                             mat<float, 4, 4> &a,
-                             mat<float, 4, 4> &b) {
+inline specialized mat_x_mat(mat<float, 4, 4> *dest,
+                             mat<float, 4, 4> *a,
+                             mat<float, 4, 4> *b) {
     float32x4_t row0, row1, row2, row3, vec0, vec1, vec2, vec3;
-    float *pd = dest.m[0];
-    float *pa = a.m[0];
-    float *pb = b.m[0];
+    float *pd = dest->m[0];
+    float *pa = a->m[0];
+    float *pb = b->m[0];
 
     row0 = vld1q_f32     (pb);              // Load all the matrix rows
     row1 = vld1q_f32     (pb +  4);
@@ -576,11 +576,11 @@ inline specialized mat_x_mat(mat<float, 4, 4> &dest,
 }
 
 template <>
-inline specialized mat_x_mat(mat<double, 4, 4> &dest,
-                             mat<double, 4, 4> &a,
-                             mat<double, 4, 4> &b) {
+inline specialized mat_x_mat(mat<double, 4, 4> *dest,
+                             mat<double, 4, 4> *a,
+                             mat<double, 4, 4> *b) {
     uint32x4_t vec0;
-    uint32_t   *pd = (uint32_t *) dest.m[0];
+    uint32_t   *pd = (uint32_t *) dest->m[0];
 
     // Just zero out destination
     vec0 = vmovq_n_u32 (0);
@@ -604,12 +604,12 @@ inline specialized mat_x_mat(mat<double, 4, 4> &dest,
 template <>
 inline specialized vecarr_x_mat(vec <float, 4>    *dest,
                                 vec <float, 4>    *v,
-                                mat <float, 4, 4> &m,
+                                mat <float, 4, 4> *m,
                                 size_t            n) {
     float32x4_t   row0, row1, row2, row3, vec0, vec1, vec2, vec3, vecs;
     float *pd = dest->v;
     float *pv = v->v;
-    float *pm = m.m[0];
+    float *pm = m->m[0];
 
     row0 = vld1q_f32(pm +  0);              // Load all the matrix rows
     row1 = vld1q_f32(pm +  4);
@@ -637,7 +637,7 @@ inline specialized vecarr_x_mat(vec <float, 4>    *dest,
 template <>
 inline specialized vecarr_x_mat(vec <double, 4>    *dest,
                                 vec <double, 4>    *v,
-                                mat <double, 4, 4> &m,
+                                mat <double, 4, 4> *m,
                                 size_t             n) {
     uint32x4_t vec0;
     uint32_t   *pd = (uint32_t *) dest->v;
@@ -664,37 +664,37 @@ inline specialized vecarr_x_mat(vec <double, 4>    *dest,
 
 
 template <>
-inline specialized mat_x_mat(mat<float, 4, 4> &dest,
-                             mat<float, 4, 4> &a,
-                             mat<float, 4, 4> &b) {
-    return mat_x_mat_f(dest.m[0], a.m[0], b.m[0]);
+inline specialized mat_x_mat(mat<float, 4, 4> *dest,
+                             mat<float, 4, 4> *a,
+                             mat<float, 4, 4> *b) {
+    return mat_x_mat_f(dest->m[0], a->m[0], b->m[0]);
 }
 
 template <>
-inline specialized mat_x_mat(mat<double, 4, 4> &dest,
-                             mat<double, 4, 4> &a,
-                             mat<double, 4, 4> &b) {
-    return mat_x_mat_d(dest.m[0], a.m[0], b.m[0]);
+inline specialized mat_x_mat(mat<double, 4, 4> *dest,
+                             mat<double, 4, 4> *a,
+                             mat<double, 4, 4> *b) {
+    return mat_x_mat_d(dest->m[0], a->m[0], b->m[0]);
 }
 
 template <>
 inline specialized vecarr_x_mat(vec <float, 4>    *dest,
                                 vec <float, 4>    *v,
-                                mat <float, 4, 4> &m,
+                                mat <float, 4, 4> *m,
                                 size_t            n) {
 #ifdef ASM256
-    return vecarr_x_mat_f2 (dest->v, v->v, m.m[0], n);
+    return vecarr_x_mat_f2 (dest->v, v->v, m->m[0], n);
 #else
-    return vecarr_x_mat_f  (dest->v, v->v, m.m[0], n);
+    return vecarr_x_mat_f  (dest->v, v->v, m->m[0], n);
 #endif
 }
 
 template <>
 inline specialized vecarr_x_mat(vec <double, 4>    *dest,
                                 vec <double, 4>    *v,
-                                mat <double, 4, 4> &m,
+                                mat <double, 4, 4> *m,
                                 size_t            n) {
-    return vecarr_x_mat_d (dest->v, v->v, m.m[0], n);
+    return vecarr_x_mat_d (dest->v, v->v, m->m[0], n);
 }
 
 
